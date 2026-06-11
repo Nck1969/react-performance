@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useCo2Data } from '../../hooks/useCo2Data';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { SearchBar } from '../search-bar/search-bar';
@@ -32,16 +32,16 @@ export const App = () => {
     isColumnModalOpen: false,
   });
 
-  const years = data ? getAvailableYears(data) : [];
+  const years = useMemo(() => (data ? getAvailableYears(data) : []), [data]);
   const availableColumns = getAvailableColumns();
 
   const handleSearch = useCallback((value: string) => {
     setState((state) => ({ ...state, searchQuery: value }));
   }, []);
 
-  const handleYearChange = (year: number) => {
-    setState({ ...state, selectedYear: year });
-  };
+  const handleYearChange = useCallback((year: number) => {
+    setState((state) => ({ ...state, selectedYear: year }));
+  }, []);
 
   const handleSortFieldChange = (field: 'name' | 'population') => {
     setState({ ...state, sortField: field });
