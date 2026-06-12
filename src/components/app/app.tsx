@@ -33,7 +33,7 @@ export const App = () => {
   });
 
   const years = useMemo(() => (data ? getAvailableYears(data) : []), [data]);
-  const availableColumns = getAvailableColumns();
+  const availableColumns = useMemo(() => getAvailableColumns(), []);
 
   const handleSearch = useCallback((value: string) => {
     setState((state) => ({ ...state, searchQuery: value }));
@@ -43,16 +43,16 @@ export const App = () => {
     setState((state) => ({ ...state, selectedYear: year }));
   }, []);
 
-  const handleSortFieldChange = (field: 'name' | 'population') => {
-    setState({ ...state, sortField: field });
-  };
+  const handleSortFieldChange = useCallback((field: 'name' | 'population') => {
+    setState((state) => ({ ...state, sortField: field }));
+  }, []);
 
-  const handleSortOrderToggle = () => {
-    setState({
+  const handleSortOrderToggle = useCallback(() => {
+    setState((state) => ({
       ...state,
       sortOrder: state.sortOrder === 'asc' ? 'desc' : 'asc',
-    });
-  };
+    }));
+  }, []);
 
   const handleColumnToggle = useCallback(
     (column: string) => {
