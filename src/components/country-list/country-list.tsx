@@ -56,6 +56,7 @@ export const CountryList = ({
         <CountryCard
           key={country.id}
           country={country}
+          population={country.population}
           selectedYear={selectedYear}
           selectedColumns={selectedColumns}
         />
