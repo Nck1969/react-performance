@@ -54,18 +54,21 @@ export const App = () => {
     });
   };
 
-  const handleColumnToggle = (column: string) => {
-    setState({
-      ...state,
-      selectedColumns: state.selectedColumns.includes(column)
-        ? state.selectedColumns.filter((c) => c !== column)
-        : [...state.selectedColumns, column],
-    });
-  };
+  const handleColumnToggle = useCallback(
+    (column: string) => {
+      setState((state) => ({
+        ...state,
+        selectedColumns: state.selectedColumns.includes(column)
+          ? state.selectedColumns.filter((c) => c !== column)
+          : [...state.selectedColumns, column],
+      }));
+    },
+    []
+  );
 
-  const handleModalToggle = () => {
-    setState({ ...state, isColumnModalOpen: !state.isColumnModalOpen });
-  };
+  const handleModalToggle = useCallback(() => {
+    setState((state)=> ({ ...state, isColumnModalOpen: !state.isColumnModalOpen }));
+  }, []);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -124,13 +127,16 @@ export const App = () => {
       />
 
       {/* Column Modal */}
-      <ColumnModal
-        isOpen={state.isColumnModalOpen}
-        availableColumns={availableColumns}
-        selectedColumns={state.selectedColumns}
-        onToggle={handleColumnToggle}
-        onClose={handleModalToggle}
-      />
+      {
+        state.isColumnModalOpen ? (
+        <ColumnModal
+          availableColumns={availableColumns}
+          selectedColumns={state.selectedColumns}
+          onToggle={handleColumnToggle}
+          onClose={handleModalToggle}
+        />
+        ) : null
+      }
     </div>
   );
 };

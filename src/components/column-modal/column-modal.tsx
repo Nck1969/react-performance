@@ -1,24 +1,19 @@
 import styles from './column-modal.module.css';
+import { memo } from 'react';
 
 type ColumnModalProps = {
-  isOpen: boolean;
   availableColumns: string[];
   selectedColumns: string[];
   onToggle: (column: string) => void;
-  onClose: () => void;
+  onClose: VoidFunction;
 };
 
-export const ColumnModal = ({
-  isOpen,
+const ColumnModal = memo<ColumnModalProps>(({
   availableColumns,
   selectedColumns,
   onToggle,
   onClose,
-}: ColumnModalProps) => {
-  if (!isOpen) {
-    return null;
-  }
-
+}) => {
   return (
     <div className={styles.overlay}>
       <div className={styles.modal}>
@@ -46,4 +41,7 @@ export const ColumnModal = ({
       </div>
     </div>
   );
-};
+});
+ColumnModal.displayName = 'ColumnModal';
+
+export { ColumnModal };
