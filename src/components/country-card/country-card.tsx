@@ -1,24 +1,18 @@
-import type { Country } from '../../types';
+import type { CountryWithPopulation } from '../../types';
 import { DataTable } from '../data-table/data-table';
-import {
-  getPopulationForYear,
-  getCo2ForYear,
-  createYearDataMap,
-} from '../../utils/data-transformers';
 import { formatNumber } from '../../utils/format-utils';
 
 import styles from './country-card.module.css';
+import { memo } from 'react';
 
 type CountryCardProps = {
-  country: Country;
+  country: CountryWithPopulation;
   selectedYear: number;
   selectedColumns: string[];
 };
 
-export const CountryCard = ({ country, selectedYear, selectedColumns }: CountryCardProps) => {
-  const yearDataMap = createYearDataMap(country.data);
-  const population = getPopulationForYear(yearDataMap, selectedYear);
-  const co2 = getCo2ForYear(yearDataMap, selectedYear);
+const CountryCard = memo<CountryCardProps>(({ country, selectedYear, selectedColumns }) => {
+  const co2 = country.data.find((yearData) => yearData.year === selectedYear)?.co2;
 
   return (
     <div className={styles.card}>
@@ -29,7 +23,7 @@ export const CountryCard = ({ country, selectedYear, selectedColumns }: CountryC
 
       <div className={styles.stats}>
         <div>
-          Population ({selectedYear}): {formatNumber(population)}
+          Population ({selectedYear}): {formatNumber(country.population)}
         </div>
         <div>
           CO₂ Emissions ({selectedYear}): {formatNumber(co2)} tonnes
@@ -39,4 +33,9 @@ export const CountryCard = ({ country, selectedYear, selectedColumns }: CountryC
       <DataTable data={country.data} year={selectedYear} columns={selectedColumns} />
     </div>
   );
-};
+});
+CountryCard.displayName = 'CountryCard';
+
+export { CountryCard };
+
+export type { CountryCardProps };

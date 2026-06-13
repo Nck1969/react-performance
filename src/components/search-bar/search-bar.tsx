@@ -1,11 +1,16 @@
 import styles from './search-bar.module.css';
+import { memo } from 'react';
 
 type SearchBarProps = {
   value: string;
   onChange: (value: string) => void;
 };
 
-export const SearchBar = ({ value, onChange }: SearchBarProps) => {
+const SearchBar = memo<SearchBarProps>((
+  {
+    value,
+    onChange,
+  }) => {
   return (
     <div className={styles.container}>
       <label htmlFor="search" className={styles.label}>
@@ -21,4 +26,7 @@ export const SearchBar = ({ value, onChange }: SearchBarProps) => {
       />
     </div>
   );
-};
+});
+SearchBar.displayName = 'SearchBar';
+
+export { SearchBar };

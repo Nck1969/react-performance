@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useCo2Data } from '../../hooks/useCo2Data';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { SearchBar } from '../search-bar/search-bar';
@@ -32,40 +32,50 @@ export const App = () => {
     isColumnModalOpen: false,
   });
 
-  const years = data ? getAvailableYears(data) : [];
-  const availableColumns = getAvailableColumns();
+  const years = useMemo(() => (data ? getAvailableYears(data) : []), [data]);
+  const availableColumns = useMemo(() => getAvailableColumns(), []);
 
-  const handleSearch = (value: string) => {
-    setState({ ...state, searchQuery: value });
-  };
+  const handleSearch = useCallback((value: string) => {
+    setState((state) => ({ ...state, searchQuery: value }));
+  }, []);
 
-  const handleYearChange = (year: number) => {
-    setState({ ...state, selectedYear: year });
-  };
+  const handleYearChange = useCallback((year: number) => {
+    setState((state) => ({ ...state, selectedYear: year }));
+  }, []);
 
-  const handleSortFieldChange = (field: 'name' | 'population') => {
-    setState({ ...state, sortField: field });
-  };
+  const handleSortFieldChange = useCallback((field: 'name' | 'population') => {
+    setState((state) => ({ ...state, sortField: field }));
+  }, []);
 
-  const handleSortOrderToggle = () => {
-    setState({
+  const handleSortFieldSelect = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      handleSortFieldChange(e.target.value as 'name' | 'population');
+    },
+    [handleSortFieldChange]
+  );
+
+  const handleSortOrderToggle = useCallback(() => {
+    setState((state) => ({
       ...state,
       sortOrder: state.sortOrder === 'asc' ? 'desc' : 'asc',
-    });
-  };
+    }));
+  }, []);
 
-  const handleColumnToggle = (column: string) => {
-    setState({
-      ...state,
-      selectedColumns: state.selectedColumns.includes(column)
-        ? state.selectedColumns.filter((c) => c !== column)
-        : [...state.selectedColumns, column],
-    });
-  };
+  const handleColumnToggle = useCallback(
+    (column: string) => {
+      setState((state) => ({
+        ...state,
+        selectedColumns: state.selectedColumns.includes(column)
+          ? state.selectedColumns.filter((c) => c !== column)
+          : [...state.selectedColumns, column],
+      }));
+    },
+    []
+  );
 
-  const handleModalToggle = () => {
-    setState({ ...state, isColumnModalOpen: !state.isColumnModalOpen });
-  };
+  const handleModalToggle = useCallback(() => {
+    setState((state)=> ({ ...state, isColumnModalOpen: !state.isColumnModalOpen }));
+  }, []);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -92,7 +102,7 @@ export const App = () => {
           <label className={styles.sortLabel}>Sort by:</label>
           <select
             value={state.sortField}
-            onChange={(e) => handleSortFieldChange(e.target.value as 'name' | 'population')}
+            onChange={handleSortFieldSelect}
             className={styles.sortSelect}
           >
             <option value="population">Population</option>
@@ -120,17 +130,17 @@ export const App = () => {
         selectedYear={state.selectedYear}
         sortField={state.sortField}
         sortOrder={state.sortOrder}
-        onYearChange={handleYearChange}
       />
 
       {/* Column Modal */}
-      <ColumnModal
-        isOpen={state.isColumnModalOpen}
-        availableColumns={availableColumns}
-        selectedColumns={state.selectedColumns}
-        onToggle={handleColumnToggle}
-        onClose={handleModalToggle}
-      />
+      {state.isColumnModalOpen ? (
+        <ColumnModal
+          availableColumns={availableColumns}
+          selectedColumns={state.selectedColumns}
+          onToggle={handleColumnToggle}
+          onClose={handleModalToggle}
+        />
+      ) : null}
     </div>
   );
 };
