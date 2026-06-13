@@ -47,6 +47,13 @@ export const App = () => {
     setState((state) => ({ ...state, sortField: field }));
   }, []);
 
+  const handleSortFieldSelect = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      handleSortFieldChange(e.target.value as 'name' | 'population');
+    },
+    [handleSortFieldChange]
+  );
+
   const handleSortOrderToggle = useCallback(() => {
     setState((state) => ({
       ...state,
@@ -95,7 +102,7 @@ export const App = () => {
           <label className={styles.sortLabel}>Sort by:</label>
           <select
             value={state.sortField}
-            onChange={(e) => handleSortFieldChange(e.target.value as 'name' | 'population')}
+            onChange={handleSortFieldSelect}
             className={styles.sortSelect}
           >
             <option value="population">Population</option>
@@ -123,20 +130,17 @@ export const App = () => {
         selectedYear={state.selectedYear}
         sortField={state.sortField}
         sortOrder={state.sortOrder}
-        onYearChange={handleYearChange}
       />
 
       {/* Column Modal */}
-      {
-        state.isColumnModalOpen ? (
+      {state.isColumnModalOpen ? (
         <ColumnModal
           availableColumns={availableColumns}
           selectedColumns={state.selectedColumns}
           onToggle={handleColumnToggle}
           onClose={handleModalToggle}
         />
-        ) : null
-      }
+      ) : null}
     </div>
   );
 };

@@ -1,3 +1,7 @@
 .countryList {
-  padding: 16px;
+  box-sizing: border-box;
+  padding-top: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }

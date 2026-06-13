@@ -1,9 +1,11 @@
 import type { Country } from '../../types';
-import { CountryCard } from '../country-card/country-card';
-import { getPopulationForYear, createYearDataMap } from '../../utils/data-transformers';
+import { createYearDataMap, getPopulationForYear } from '../../utils/data-transformers';
 
 import styles from './country-list.module.css';
 import { useMemo } from 'react';
+import { List } from 'react-window';
+import { type CountryRowCustomProps, RowComponent } from '../country-row/country-row.tsx';
+import { rowHeight } from '../../utils/row-height.ts';
 
 type CountryListProps = {
   countries: Country[];
@@ -13,7 +15,6 @@ type CountryListProps = {
   selectedYear: number;
   sortField: 'name' | 'population';
   sortOrder: 'asc' | 'desc';
-  onYearChange: (year: number) => void;
 };
 
 export const CountryList = ({
@@ -38,7 +39,7 @@ export const CountryList = ({
           const population =
             getPopulationForYear(createYearDataMap(country.data), selectedYear) || 0;
 
-          return {...country, population};
+          return { ...country, population };
         })
         .sort((a, b) => {
           if (sortField === 'name') {
@@ -52,15 +53,12 @@ export const CountryList = ({
 
   return (
     <div className={styles.countryList}>
-      {filteredCountries.map((country) => (
-        <CountryCard
-          key={country.id}
-          country={country}
-          population={country.population}
-          selectedYear={selectedYear}
-          selectedColumns={selectedColumns}
-        />
-      ))}
+      <List<CountryRowCustomProps>
+        rowComponent={RowComponent}
+        rowCount={filteredCountries.length}
+        rowHeight={rowHeight}
+        rowProps={{ countries: filteredCountries, selectedYear, selectedColumns }}
+      />
     </div>
   );
 };

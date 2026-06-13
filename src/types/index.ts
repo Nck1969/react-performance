@@ -50,6 +50,10 @@ export type Country = {
   data: YearData[];
 };
 
+export type CountryWithPopulation = Country & {
+  population: number;
+};
+
 export type ColumnOption = {
   key: string;
   label: string;
